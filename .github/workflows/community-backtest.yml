@@ -57,7 +57,34 @@ jobs:
           dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog verify --path "$CAT" || true
       - name: Run backtest
         run: |
-          dotnet run --project src/Bytex.Cli -c Release --no-build -- backtest --config examples/community/wuge-xu-quiet-trend-loud-volume/backtest.json --result-json examples/community/wuge-xu-quiet-trend-loud-volume/result.json
+          rm -rf /tmp/bytex-out
+          dotnet run --project src/Bytex.Cli -c Release --no-build -- backtest -c examples/community/wuge-xu-quiet-trend-loud-volume/backtest.json -o /tmp/bytex-out
+          echo '--- output files ---'
+          find /tmp/bytex-out -type f | sort
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          dest = pathlib.Path('examples/community/wuge-xu-quiet-trend-loud-volume/result.json')
+          candidates = sorted(pathlib.Path('/tmp/bytex-out').rglob('*.json'))
+          for p in candidates:
+              print('==', p)
+              print(p.read_text()[:4000])
+          chosen = None
+          for p in candidates:
+              try:
+                  data = json.loads(p.read_text())
+              except Exception:
+                  continue
+              text = json.dumps(data)
+              if 'totalReturnPercent' in text or 'TotalReturnPercent' in text or 'endingEquity' in text:
+                  chosen = p
+                  break
+          if chosen is None and candidates:
+              chosen = candidates[0]
+          if chosen is None:
+              raise SystemExit('no json report found')
+          print('chosen', chosen)
+          shutil.copyfile(chosen, dest)
+          PY
           echo '--- result.json ---'
           cat examples/community/wuge-xu-quiet-trend-loud-volume/result.json
       - name: Commit result to community branch

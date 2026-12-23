@@ -52,8 +52,7 @@ jobs:
       - name: Import bars into catalog
         run: |
           CAT=examples/community/wuge-xu-quiet-trend-loud-volume/catalog
-          dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog fetch-instruments --help || true
-          dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog fetch-instruments --path "$CAT" --venue BINANCE --quote USDT || echo 'fetch-instruments failed (region), continuing to import'
+          dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog fetch-instruments --path "$CAT" --venue BINANCE --quote USDT --base-url https://data-api.binance.vision
           dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog import-csv --path "$CAT" --file bars.csv --kind bars --instrument bx-market:v2/BINANCE/BTCUSDT --candle-series bx-candle:v2/BINANCE/BTCUSDT/minute/5/last/provider --timestamp-format unix_ms
           dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog verify --path "$CAT" || true
       - name: Run backtest

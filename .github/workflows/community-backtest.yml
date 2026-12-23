@@ -50,10 +50,10 @@ jobs:
           tail -3 bars.csv
       - name: Build CLI
         run: dotnet build src/Bytex.Cli/Bytex.Cli.csproj -c Release --nologo
-      - name: Show CLI help
-        run: dotnet run --project src/Bytex.Cli -c Release --no-build -- --help || true
       - name: Import bars into catalog
-        run: dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog import --catalog examples/community/wuge-xu-quiet-trend-loud-volume/catalog --exchange binance --market spot --symbol BTCUSDT --step 5 --aggregation minute --file bars.csv
+        run: |
+          dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog import-csv --help || true
+          dotnet run --project src/Bytex.Cli -c Release --no-build -- catalog import-csv --catalog examples/community/wuge-xu-quiet-trend-loud-volume/catalog --exchange binance --market spot --symbol BTCUSDT --step 5 --aggregation minute --file bars.csv
       - name: Run backtest
         run: |
           dotnet run --project src/Bytex.Cli -c Release --no-build -- backtest --config examples/community/wuge-xu-quiet-trend-loud-volume/backtest.json --result-json examples/community/wuge-xu-quiet-trend-loud-volume/result.json

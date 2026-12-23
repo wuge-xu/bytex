@@ -21,7 +21,7 @@ jobs:
           from datetime import datetime, timezone, timedelta
           rows = []
           day = datetime(2026, 12, 1, tzinfo=timezone.utc)
-          end = datetime(2026, 12, 23, tzinfo=timezone.utc)
+          end = datetime(2026, 12, 22, tzinfo=timezone.utc)
           while day < end:
               stamp = day.strftime('%Y-%m-%d')
               url = f'https://data.binance.vision/data/spot/daily/klines/BTCUSDT/5m/BTCUSDT-5m-{stamp}.zip'
